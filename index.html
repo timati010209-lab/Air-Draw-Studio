@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Air Draw Studio</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="viewport" aria-label="Air drawing camera">
+        <header class="topbar">
+          <div class="window-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="status">
+            <span class="status-dot" id="trackingDot"></span>
+            <span id="statusText">camera idle</span>
+          </div>
+          <div class="fps" id="fpsText">fps --</div>
+        </header>
+
+        <div class="stage" id="stage">
+          <video id="cameraFeed" playsinline muted></video>
+          <canvas id="paintCanvas"></canvas>
+          <canvas id="guideCanvas"></canvas>
+
+          <div class="scanline" aria-hidden="true"></div>
+          <div class="live-badge">LIVE / @airdraw</div>
+          <div class="gesture-readout" id="gestureReadout">WAIT</div>
+        </div>
+      </section>
+
+      <aside class="code-panel" aria-label="Tracking code">
+        <div class="panel-title">
+          <span>hand_tracker.js</span>
+          <span id="pointReadout">x: -- y: --</span>
+        </div>
+        <pre><code><span class="muted">const</span> cursor = hand.indexFinger.tip;
+<span class="muted">if</span> (cursor.visible && gesture.draw) {
+  brush.lineTo(cursor.x, cursor.y);
+  brush.stroke({
+    color: palette.current,
+    width: brush.size,
+    glow: true
+  });
+} <span class="muted">else if</span> (gesture.twoFingers) {
+  brush.erase(cursor.x, cursor.y, {
+    width: brush.size * 3.4
+  });
+} <span class="muted">else if</span> (gesture.pinchZoom) {
+  brush.size = gesture.scale(3, 48);
+}
+
+overlay.drawRing(cursor, {
+  color: "#ff365d",
+  radius: 18
+});</code></pre>
+      </aside>
+
+      <section class="console-panel" aria-label="Controls and console">
+        <div class="tool-strip">
+          <button class="icon-button primary" id="cameraButton" title="Start camera" aria-label="Start camera">
+            <i data-lucide="video"></i>
+          </button>
+          <button class="icon-button" id="clearButton" title="Clear canvas" aria-label="Clear canvas">
+            <i data-lucide="trash-2"></i>
+          </button>
+          <button class="icon-button" id="undoButton" title="Undo stroke" aria-label="Undo stroke">
+            <i data-lucide="undo-2"></i>
+          </button>
+          <button class="icon-button" id="saveButton" title="Save drawing" aria-label="Save drawing">
+            <i data-lucide="download"></i>
+          </button>
+          <button class="icon-button is-active" id="mirrorButton" title="Mirror camera" aria-label="Mirror camera">
+            <i data-lucide="flip-horizontal-2"></i>
+          </button>
+          <label class="slider-control" title="Brush size">
+            <i data-lucide="circle-dot"></i>
+            <input id="sizeSlider" type="range" min="3" max="48" value="9" />
+          </label>
+        </div>
+
+        <div class="swatches" id="swatches" aria-label="Color palette">
+          <button class="swatch is-selected" style="--swatch:#f7f7f0" data-color="#f7f7f0" aria-label="White"></button>
+          <button class="swatch" style="--swatch:#ff365d" data-color="#ff365d" aria-label="Red"></button>
+          <button class="swatch" style="--swatch:#41f0b3" data-color="#41f0b3" aria-label="Mint"></button>
+          <button class="swatch" style="--swatch:#39a5ff" data-color="#39a5ff" aria-label="Blue"></button>
+          <button class="swatch" style="--swatch:#ffd84d" data-color="#ffd84d" aria-label="Yellow"></button>
+          <button class="swatch" style="--swatch:#bd7cff" data-color="#bd7cff" aria-label="Violet"></button>
+        </div>
+
+        <div class="terminal" id="terminal">
+          <div>> initializing air draw surface</div>
+          <div>> index finger paints; two fingers erase</div>
+          <div>> thumb-index pinch zoom changes brush size</div>
+          <div>> relax hand to pause</div>
+          <div>> waiting for camera permission</div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./assets/libs/mediapipe/hands/hands.js"></script>
+    <script src="./assets/libs/lucide/lucide.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
